@@ -1,0 +1,94 @@
+\documentclass[12pt]{amsart}
+\pagestyle{empty}
+\usepackage[hmargin=1in,vmargin=1in]{geometry}
+\usepackage{url, mathrsfs}
+\usepackage{hyperref}
+\usepackage{fancyhdr} 
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx, epstopdf}
+\usepackage{subfig}
+\usepackage{color}
+\usepackage{bbm}
+\usepackage[draft]{fixme}
+\usepackage{bm} 
+\usepackage{epigraph}
+\usepackage{endnotes}
+\usepackage{ifpdf}
+\usepackage{array}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{amssymb}
+
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\I}{\mathcal{I}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\ol}{\overline}
+\newcommand{\J}{\mathcal{J}}
+\newcommand{\X}{\mathcal{X}}
+
+\theoremstyle{definition}
+\newtheorem{prob}{Problem}
+\newtheorem{extraProb}{Extra Problem}
+
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\cone}{cone}
+\DeclareMathOperator{\ext}{ext}
+
+\begin{document}
+	\thispagestyle{empty}
+	\begin{center} 
+		{\large \textbf{SEFS 508 - Project Proposal}} \smallskip \\ 
+		Katie Hippe \\ 
+		{\today}\ \\
+	\end{center}
+	
+	\bigskip
+	
+	\noindent \textbf{Project Title.} Using cellular automata to describe hydrology effects on grassland growth patterns, with extensions to wildfire spread. \\
+	
+	\noindent \textbf{Project pathway and focal taxa.} This project falls under option 1, where I'll be building my own model following an existing structure (cellular automata) calibrated specifically for my scenario of interest. The focal taxon will be a grassland / shrub-steppe ecosystem, similar to / inspired by the Columbia Plateau shrub-steppe in Washington. This would look like a generic herbaceous biomass.  \\
+	
+	\noindent \textbf{Specific aims.} The specific aims of this project are to build a cellular automaton that utilizes soil water balance with plant growth, and if possible, use that to inform wildfire spread. This means simulating different precipitation regimes to see how they alter the patterns of grassland patches, and how these alter wildfires. Hopefully, this will identify how vegetation spatial patterns encourage / discourage wildfire spread. \\
+	
+	\noindent \textbf{Research questions / hypotheses.} The main question of this project is: how does interannual variability in precipitation affect grassland growth patterns, and how does that affect wildfire spread?
+	
+	My hypothesis is that low precipitation will lead to patchiness, which should reduce wildfire spread, but inconsistent precipitation with some high rainfall years would decrease patchiness, leading to a higher propensity for wildfires during drought years. \\
+	
+	\noindent \textbf{Background and justification.} As climate patterns shift, especially in Washington we get wetter winters and drier summers. In my own experience, smoke from wildfires in the surrounding areas has only increased throughout the years, so it is important to understand what conditions facilitate wildfire spread. Modeling can help us link long-term variables together, i.e., differences in precipitation can have cascading effects years in the future. I've used cellular automata before and am excited about how well their modeling structure translates to a complicated system with many more interacting variables. They're also interesting to use when considering large systems where individual behavior is well-understood. \\
+	
+	\noindent \textbf{Anticipated variables, processes, parameters.} State variables (per cell): soil moisture content, plant biomass, fire status. 
+	
+	Input variables: precipitation (daily, monthly), wind (for fire spread). 
+	
+	Key processes: water distribution / spread, water-limited plant growth, plant biomass-dependent fire ignition / spread, post-fire biomass recovery.
+	
+	Parameters: growth rate, water-use efficiency, moisture thresholds for fire. \\
+	
+	\noindent \textbf{Expected results.} The expected results from this model are spatial patterns of growth under water-limited conditions, and a relationship between previous precipitation levels and current fire susceptibility / spread rate. \\
+	
+	\noindent \textbf{References.} 
+	\begin{enumerate}
+		\item \textbf{Bandini S, Pavesi G. 2004.} A model based on cellular automata for the simulation of the dynamics of plant populations. International Congress on Environmental Modelling and Software: 160.
+		\item \textbf{Bradley BA, Curtis CA, Fusco EJ, Abatzoglou JT, Balch JK, Dadashi S, Tuanmu MN. 2017.} Cheatgrass (Bromus tectorum) distribution in the intermountain Western United States and its relationship to fire frequency, seasonality, and ignitions. Biological Invasions, 20(6), 1493–1506. (https://doi.org/10.1007/s10530-017-1641-8)
+		\item \textbf{Colasanti RL, Hunt R, Watrud L. 2007.} A simple cellular automaton model for high-level vegetation dynamics. Ecological Modelling 203(3): 363-374. \\(https://doi:10.1016/j.ecolmodel.2006.12.039)
+		\item \textbf{Forrester DI, Tang X. 2016.} Analysing the spatial and temporal dynamics of species interactions in mixed-species forests and the effects of stand density using the 3-PG model. Ecological Modelling 319: 233-254 \\ (https://doi.org/10.1016/j.ecolmodel.2015.07.010)
+		\item \textbf{ Freire, JG, DaCamara CC. 2019} Using cellular automata to simulate wildfire propagation and to assist in fire management, Nat. Hazards Earth Syst. Sci., 19, 169–179 (https://doi.org/10.5194/nhess-19-169-2019)
+		\item \textbf{Gilad E, von Hardenberg J, Provenzale A, Shachak M, Meron E. 2007.} A mathematical model of plants as ecosystem engineers. \textit{Journal of Theoretical Biology} 244(4): 680–691 (https://doi.org/10.1016/j.jtbi.2006.08.006)
+		\item \textbf{Thornley JHM. 1996.} Modelling water in crops and plant ecosystems. Annals of Botany, 77: 261-275 (https://doi.org/10.1006/anbo.1996.0030).
+	\end{enumerate}
+	
+	
+	
+	
+\end{document}

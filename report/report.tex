@@ -1,0 +1,375 @@
+\documentclass[11pt]{amsart}
+
+% Standard letter size paper with 1inch margins
+\usepackage[letterpaper, margin=1in]{geometry}
+
+% Useful packages 
+\usepackage{amsmath, amssymb, amsthm, amsaddr}
+\usepackage{enumerate, subcaption, graphicx, hyperref}
+\usepackage{natbib}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{makecell}
+\usepackage{float}
+\usepackage{placeins}
+% In preamble:
+\usepackage{pdflscape}
+\usepackage{tabularx}
+% set style for annals of botany
+\setcitestyle{authoryear, open={(}, close={)}, aysep={ }, yysep={; }, notesep={, }}
+% figures path
+\graphicspath{{figures/}}
+\DeclareGraphicsExtensions{.pdf,.png,.PNG,.jpg,.JPG}
+
+%Defining theorem, lemma, proposition, and corollary environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]    % numbered within sections
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+%Defining definition, assumption, and example environments
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{example}[theorem]{Example}
+
+\title[Boom, bust, burn]{Boom, bust, burn: \\ Rainfall Variability, Vegetation Patterning, and Wildfire Spread in a Coupled Semi-Arid Grassland Model}
+\author{Katie Hippe}
+
+\address{Quantitative Ecology \& Resource Management, University of Washington, Seattle, WA 
+	\\ \texttt{kahippe@uw.edu}}
+
+\date{\today}
+
+\begin{document}
+	
+	%\maketitle 
+	
+	\begin{abstract}  
+		
+		\textcolor{white}{:)} \\
+		
+		\begin{enumerate}[]
+			\item \textbf{Background and aims.} Semi-arid grasslands are damaged by wildfires every year, and increasing rainfall seasonality (wetter wet seasons and drier dry) increases that damage. We built a model to explicitly link the two, and test how different precipitation regimes impact wildfire spread.
+			\item \textbf{Methods.} We discretized an existing hydrology-plant density model, and adapted it to accept a changing rainfall regime instead of static. Then, we overlaid a wildfire cellular automaton to predict wildfire spread given the current state. 
+			\item \textbf{Key results.} Increasing seasonality in precipitation was linked to increased wildfire spread. Precipitation regimes with "normal" seasonality, despite differences in mean precipitation, had very similar wildfire spread. 
+			\item \textbf{Conclusions.} Thus spread dynamics are more heavily influenced by seasonality than mean rainfall, making seasonality an important feature to consider when planning for fire management in semi-arid grasslands.  \\
+			\item \textbf{Key words:} Climate change, rainfall, semi-arid grasslands, wildfire, cellular automata
+		\end{enumerate}
+	\end{abstract}
+	
+	\maketitle
+	
+	\section{Introduction}\label{sec:Introduction}
+	
+	In water-limited ecosystems, such as semi-arid grasslands, vegetation frequently self-organizes into distinct spatial patterns (like spots, labyrinths, and gaps) instead of a uniform cover \citep{rietkerk-2002, hillerislambers-2001}. These patterns are due to feedbacks between plant growth and water content. Locally, plants support water infiltration and soil moisture retention with their roots, while bare patches of dirt instead facilitate more water runoff towards other vegetation patches \citep{rietkerk-2002}. Since water distribution is so important for patch geometry, the timing and intensity of rainfall directly shapes both total biomass and spatial structure \citep{siteur_2014}. 
+	
+	However, climate change is altering precipitation regimes across semi-arid regions, changing not only total rainfall, but also the timing, variability, and seasonal amplitude of rainfall \citep{wang-2024, calado-2025}. Warming atmospheres increase potential evapotranspiration and alter large-scale atmospheric circulation, which can increase seasonality in rainfall: more precipitation becomes concentrated into heavier events and long, intense dry spells \citep{wang-2024}. Even though the mean rainfall might not change, stronger seasonality can alter the spatial patterns in semi-arid grassland growth. The heavier wet seasons trigger rapid biomass accumulation ("boom"), while the extended dry periods kill off most of that biomass ("bust"), leaving dead litter and dry landscapes behind. While constant-rainfall models predict stable patterns \citep{rietkerk-2002}, strong seasonal forcing affects patch size and connectivity even when the annual average rainfall stays constant.  
+	
+	These shifts directly affect wildfire dynamics. Fires depend on the interaction between fuel availability, fuel moisture, and weather conditions, and the spatial pattern geometry determines how the fire spreads (or doesn't) \citep{Scott2005, sharma-2021}. The amount of live vs dead biomass plays a big role: slow arid-land decomposition allows dead fuel to persist across seasons \citep{Austin2011, Sarquis2023}, which increases flammability when soil and surface water drop during a drought \citep{sharma-2021, Augustine2014}. Fire is most dependent on the spatial pattern of available fuel. When the grasslands form continuous fuel pathways, fire is able to spread more quickly, especially when the amount of dead biomass is high. However, when the grasslands are arranged in patches, or have a high water content, fires may be stifled.  
+	
+	Despite the close relationship between hydrology, vegetation patterns, and fire, many models treat spatial vegetation, rainfall variability, and wildfire spread separately or use static states of one or multiple of those factors. Here, we couple a time-forced extension of the \citet{rietkerk-2002} partial differential equation model (tracking live biomass, dead litter, soil water, and surface water) with a discrete probabilistic cellular automaton for wildfire spread \citep{inbar-2020}. We test this model across six different rainfall regimes (constant, seasonal, drought, wetter, and lite/heavy amplified seasonality) to isolate how seasonal amplitude versus mean precipitation drives patch organization and wildfire spread. 
+
+	
+	\section{Methods}\label{sec:methods}
+	
+	\subsection{Rietkerk Model Baseline and Modifications}
+	Our baseline rainfall-vegetation model is adapted from the semi-arid grasslands ecosystem framework developed by \citet{rietkerk-2002}. The system is governed by three partial differential equations tracking plant density ($P$; g m$^{-2}$), soil water ($W$; mm), and surface water ($O$; mm):
+	\begin{align*}
+		\frac{\partial P}{\partial t} &= c \cdot g_{\max} \frac{W}{W+k_1} P - d P + D_p \Delta P \\
+		\frac{\partial W}{\partial t} &= \alpha O \frac{P + k_2 W_0}{P+k_2} - g_{\max} \frac{W}{W+k_1} P - r_w W + D_w \Delta W \\
+		\frac{\partial O}{\partial t} &= R(t) - \alpha O \frac{P + k_2 W_0}{P + k_2} + D_O \Delta O
+	\end{align*}
+	The ecological parameters (such as maximum uptake $g_{\max}$, infiltration rate $\alpha$, and mortality $d$) follow standard values established in the literature \citep{rietkerk-2002, hillerislambers-2001}. 
+	
+	To investigate the combined impacts of shifting precipitation patterns and fire disturbances, we introduced two key modifications. First, we replaced the original static rainfall parameter with a time-dependent function, $R(t)$, to simulate varying rainfall regimes, reflecting both seasonal variability and climate-change driven interannual effects. 
+	
+	Second, we added a fourth equation:
+	\begin{align*}
+		\frac{\partial D}{\partial t} &= l d P - k_dD
+	\end{align*}
+	Here, $D$ represents the dead biomass available as fire fuel (g m$^{-2}$), $d$ is the death rate of $P$ (d$^{-1}$), $l$ is the litter fraction (amount of dead biomass that becomes litter for fire fuel), and $k_d$ is the decay rate of $D$ (d$^{-1}$). Since the original Rietkerk model established a reasonable range for $d$ as $0$ to $0.5$, we set $d = 0.25$.
+	
+	Published litter-decay rates for semi-arid grasslands are substantially lower than the effective decay rate used here: reported values of approximately $0.1$--$1.2\text{ yr}^{-1}$ correspond to about $0.0003$--$0.0033\text{ d}^{-1}$ \citep{Austin2011, Sarquis2023}. We did not use these empirical rates to parameterize $k_d$. Instead, we set $k_d = ld$, so that the dead-fuel equation has $D/P = 1$ at equilibrium when live biomass is held constant. With the selected values $l=0.1$ and $d=0.25\text{ d}^{-1}$, this gives $k_d=0.025\text{ d}^{-1}$, equivalent to a dead-fuel residence time of 40 days. This is much faster than the cited empirical decay rates; accordingly, $k_d$ should be interpreted as an effective model turnover parameter, not as a realistic estimate of litter decomposition.
+	
+	We used a dead-to-live biomass ratio of $D/P=1$ as a heuristic reference point for selecting the litter fraction. Published descriptions of grassland fuel conditions indicate that the balance between live and dead fuels varies seasonally, with less dead fuel during peak growth and greater dead-fuel loads under cured, ungrazed, or fire-suppressed conditions \citep{Scott2005, Augustine2014}. These sources motivate a broad seasonal target rather than a direct calibration of our model parameters. From $\frac{dD}{dt}=ldP-k_dD$, the equilibrium ratio under constant $P$ is $D/P=ld/k_d$; setting this ratio to 1 gives $k_d=ld$. We therefore tracked how the modeled $D/P$ ratio varied over time under each rainfall regime, while treating the resulting dynamics as conditional on this effective turnover assumption.
+	
+	\subsection{Rainfall Regimes in Semi-Arid Grasslands}
+	We derived seasonal variation in rain using measured rainfall from a particular semi-arid ecosystem (Agreste region of Pernambuco in Brazil) \citep{calado-2025}. However, the particular values from this dataset were too small to work in the Rietkerk context, as the average annual rainfall was $0.4$ mm day$^{-1}$, while average Rietkerk conditions place rainfall at $1.0$ mm day$^{-1}$. To ensure compatibility, we derived an equation to describe the variation (sinusoidal), and adjusted it such that the mean was $1.0$:
+	\begin{align}\label{eq:rain}
+		R(t) = 1.0 + 0.17 \cos(\frac{2\pi}{365} \cdot t - 0.5)
+	\end{align} 
+	where $t$ is the Julian date of the year. 
+	
+	We set a few different rainfall regimes to evaluate the long-term behavior of our grassland ecosystem (Figure~\ref{fig:rain_regimes}). First, a stable, constant rainfall ($R(t) = 1$) to ensure the model reproduced \citep{rietkerk-2002} results. Then, seasonal rainfall \eqref{eq:rain}. We constructed drought and wetter scenarios by adjusting the intercept of \eqref{eq:rain} to 0.75 and 1.25, respectively. Finally, we constructed scenarios for seasonality variation, which is a noted emergent pattern \citep{wang-2024}. We adjusted the amplitude of \eqref{eq:rain} at different scales, $1.5$ for lite effects due to seasonality, and $2.5$ for heavier impacts. 
+	
+	\begin{figure}[htp]
+		\centering
+		\includegraphics[width=1\textwidth]{rainfall_regimes.pdf}
+		\caption{Rainfall time series across six regimes: (a) Constant, (b) Seasonal, (c) Drought, (d) Wetter, (e) Seasonality (lite), (f) Seasonality (heavy). Sinusoidal cycle derived from real-life rainfall measurements and adjusted to fit Rietkerk model parameterization.}
+		\label{fig:rain_regimes}
+	\end{figure}
+	
+	\subsection{Cellular automaton for wildfire spread.}
+	We constructed a spread model as a simple, probabilistic spread, with a few key contributing factors. First, for each cell $(i,j)$ we calculate an instantaneous wetness proxy $M_{i,j}$:
+	$$M_{i,j} = \frac{1}{3}\left( \frac{W_{i,j}}{W_{i,j} + W_{\rm half}} + \frac{O_{i,j}}{O_{i,j} + O_{\rm half}} + \frac{R}{R + R_{\rm half}}\right)$$
+	where $W_{\rm half}$, $O_{\rm half}$, and $R_{\rm half}$ (set to $1.0$) are half-saturation scales. Thus $M_{i,j} \in [0,1)$, and acts as the summary term for how wet a certain cell is, with scaling incorporated to ensure values don't get too big or too small. This parameter is unique to the values we receive from the Rietkerk model, but based on the idea that soil moisture may be used as a proxy for fuel moisture \citep{sharma-2021} and that the Michaelis-Menten response curve is useful to map hydrological variables onto bounded codomains \citep{rao-2000, rietkerk-2002}.
+	
+	From this and fuel availability, we calculate a local fire risk $r_{i,j}$:
+	$$E_{i,j} = P_{i,j} + w_{\rm dead} D_{i,j}$$
+	$$r_{i,j} = \left( \frac{E_{i,j}}{E_{i,j} + P_{\rm half}}\right) (1-M_{i,j})$$
+	where $P_{i,j}$ is live biomass, $D_{i,j}$ is dead biomass, $w_{\rm dead}$ weights dead biomass in effective fuel (set to $2.0$), and $P_{\rm half}$ is the effective-fuel half-saturation scale. Thus a cell with plenty of available biomass and a lower wetness proxy will have a higher chance of catching fire than a cell with less biomass and wetter conditions.
+	
+	To ignite a fire, we sample a single ignition cell with probability proportional to positive $r_{i,j}$. Spread probability is calculated as
+	$$p_{\rm spread}(k,l) = \min (1, p_{\max} \times w_{i,j,kl} \times r_{k,l})$$
+	where $p_{\max}$ is an upper bound on the maximum cardinal spread probability; $w_{i,j,kl}$ is the geometric distance weight, which is equal to $1$ if $(k,l)$ shares a side (cardinal neighbor) with $(i,j)$ and $\frac{1}{\sqrt{2}}$ if it only shares a vertex (diagonal neighbor) \citep{alexandridis_2008}. In accordance with \citet{inbar-2020}, we set $p_{\max} = 0.55$. 
+	
+	\subsubsection{Model parameterization}
+	To avoid arbitrary half-saturation scales for fuel and moisture, we calibrated $P_{\rm half}$, $W_{\rm half}$, and $O_{\rm half}$ from vegetated cell-snapshots ($P > 1.0$) over Year~8 (days $2550$--$2920$) of a constant-rainfall reference simulation using the target dead-fuel weight $w_{\rm dead} = 2.0$. Specifically, $P_{\rm half}$ was set to the median effective fuel $E_{i,j}$ across these vegetated cell-snapshots, and $W_{\rm half}$ and $O_{\rm half}$ were set to the corresponding medians of $W_{i,j}$ and $O_{i,j}$ (retaining baseline defaults if a water median was non-positive or non-finite), while $R_{\rm half} = 1.0$, $w_{\rm dead} = 2.0$, $p_{\max} = 0.55$, and burned biomass consumption fraction $\eta = 0.90$ were held fixed.
+	
+	\subsection{Simulation Process.}
+	We simulated the coupled Rietkerk and dead-fuel model on a $200 \times 200$ grid ($\Delta x = 2.0\text{ m}$, $400 \times 400\text{ m}$ domain) with zero-flux (reflecting) boundaries and a time step of $\Delta t = 0.005\text{ days}$. Each simulation was initialized with uniform equilibrium soil and surface water pools ($R_{\rm init} = 1.0$), zero dead biomass, and live plant biomass ($100\text{ g/m}^2$) seeded across $1\%$ of grid cells at random plus six circular inocula. After running each precipitation regime for seven years of fire-free burn-in, we recorded snapshots of $P$, $W$, $O$, and $D$ every $10$ days throughout Year~8. For each snapshot, we ran $100$ independent Monte Carlo spread trials. In each trial, a single ignition cell was sampled with probability proportional to its fire risk $r_{i,j}$. Then, fire was allowed to spread in each cell's 8-cell neighborhood, and the simulation ended only when no further cells caught flame. Across the $100$ trials per snapshot, we recorded mean burned cells, median burned cells, interquartile range, and the percentage of trials spreading beyond a single cell.
+	
+	%\newpage
+	
+	\section{Results}\label{sec:results}
+	
+	\subsection{Rainfall on grassland growth patterns} Using a constant rainfall pattern, we were able to qualitatively reproduce the results found in \citet{rietkerk-2002}, wherein we developed labyrinths with spots. We also, with different constant values, recreated the other distinct patterns, which were spotted for low rain ($R = 0.75$) and gaps for high rain ($R=1.25$), plotted in Figure~\ref{fig:patches}.  
+
+	
+	\begin{figure}[htp]
+		\centering
+		\begin{subfigure}[b]{.3\textwidth}
+			\includegraphics[width=.7\textwidth]{constant}
+			\caption{}
+			\label{subfig:const}
+		\end{subfigure}
+		\begin{subfigure}[b]{.3\textwidth}
+			\includegraphics[width=\textwidth]{drought}
+			\caption{}
+			\label{subfig:drought}
+		\end{subfigure}
+		\begin{subfigure}[b]{.3\textwidth}
+			\includegraphics[width=\textwidth]{cclite}
+			\caption{}
+			\label{subfig:cclite}
+		\end{subfigure}
+		
+		
+		% Row 2
+		\setcounter{subfigure}{3} 
+		\begin{subfigure}[b]{.3\textwidth}
+			\includegraphics[width=\textwidth]{seasonal}
+			\caption{}
+			\label{subfig:seas}
+		\end{subfigure}\hfill
+		\begin{subfigure}[b]{.3\textwidth}
+			\includegraphics[width=\textwidth]{wetter}
+			\caption{}
+			\label{subfig:wet}
+		\end{subfigure}\hfill
+		\begin{subfigure}[b]{.3\textwidth}
+			\includegraphics[width=\textwidth]{ccheavy}
+			\caption{}
+			\label{subfig:ccheavy}
+		\end{subfigure}
+		
+		\caption{Long-term patches of plant biomass (g m$^{-2}$) created by (A) constant, (B) drought, (C) seasonality (lite), (D) seasonal, (E) wetter, and (F) seasonality (heavy) rainfall regimes.}
+		\label{fig:patches}
+	\end{figure}
+	
+	\noindent We found that a good burn-in time to limit large changes in patch structure was 7 years. From the eighth year, we extracted plant biomass (g m $^{-2}$) in the dry season and wet season, plotted on the left and right, respectively, in each subfigure of Figure~\ref{fig:patches}.
+	
+	Increasing seasonality did significantly change the pattern of grassland growth. It still mirrored the labyrinth pattern of the seasonal rainfall (and still had the same yearly average rainfall), but these labyrinths became much larger and more disconnected. In the dry season, the edges remain, while the centers become dry. The stronger the seasonality, the shorter and fatter the patches became. 
+	
+	
+		
+	\subsection{Dead fuel parameters}
+	We tested litter fractions $l \in \{0.1,0.25,0.5,0.75,0.9\}$ under seasonal rainfall. Because we defined $k_d=ld$, changing $l$ also changes the dead-fuel decay rate: across this range, $k_d$ varied from $0.025$ to $0.225\text{ d}^{-1}$, corresponding to residence times of 40 to 4.44 days. The resulting $D:P$ ratios were similar for $l=0.5$--$0.9$, while $l=0.1$ produced greater annual variation, with ratios ranging approximately from $0.65$ to $1.6$. We used $l=0.1$ for subsequent analyses because this variation was closest to our rough target range of $0.2$--$2$. This choice is a phenomenological model setting rather than an empirical calibration of litter production or decay.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.7\textwidth]{deadtolive_seasonal.png}
+		\caption{Dead:Live biomass ratio over eight years of simulations, across five different litter fractions. Smaller litter fractions correspond to stronger annual variation.}
+		\label{fig:DL_frac}
+	\end{figure}
+	
+	\subsection{Wildfire parameterization and spread across regimes.}
+	Calibration against vegetated cell-snapshots ($P > 1.0$) during Year~8 of the constant-rainfall reference simulation yielded half-saturation scales of $P_{\rm half} = 43.09\text{ g m}^{-2}$ for effective fuel, $W_{\rm half} = 5.03\text{ mm}$ for soil water, and $O_{\rm half} = 8.78\text{ mm}$ for surface water (with $R_{\rm half} = 1.0\text{ mm d}^{-1}$, $w_{\rm dead} = 2.0$, $p_{\max} = 0.55$, and $\eta = 0.90$ held fixed).
+	
+	
+	
+	\subsection{Wildfire spread} 
+	Wildfire spread is dependent on biomass load and a moisture proxy, and the scale is heavily influenced by the dead fuel load. We varied the weight $w_{\text{dead}}$ as part of a sensitivity analysis and found that while the scales of the fires all change, the overall pattern does not. Under "normal" precipitation regimes (constant, seasonal, drought, wetter), the scale of the wildfire spread was similar, but under seasonality scenarios, wildfire spread increased significantly.  
+	
+	However, note that our grid was $200 \times 200$, which is a total of $40,000$ cells that can ignite. Fires rarely spread more than $30$ cells even in extreme conditions, so none of these simulated fires were ever all that damaging to the total area. 
+	
+	
+
+	
+	\begin{table}[htbp]
+		\centering
+		\caption{Yearly average wildfire spread summary across rainfall regimes.}
+		\label{tab:fire_regimes}
+		\begin{tabular}{lccc}
+			\toprule
+			Regime &
+			\makecell{Yearly Average\\Mean Burned (cells)} &
+			\makecell{Yearly Average\\Median Burned (IQR)} &
+			\makecell{Yearly Average\\Spread $> 1$ (\%)} \\
+			\midrule
+			Constant & 3.55 & 1.96 (3.28) & 57.7 \\
+			Seasonal & 3.71 & 1.93 (3.47) & 56.4 \\
+			Drought & 3.88 & 1.96 (3.54) & 54.9 \\
+			Wetter & 3.69 & 1.97 (3.65) & 58.3 \\
+			Seasonality (lite) & 5.36 & 2.43 (5.53) & 60.0 \\
+			Seasonality (heavy) & 7.03 & 3.24 (7.47) & 61.0 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+		
+	In Fig~\ref{fig:fire_regimes}, the annual pattern of wildfire spread depends strongly on the rainfall regime. Under the constant regimes, spread varies modestly around a steady baseline without strong annual variation, which was expected. Typically, burned cells range from $2.83$ to $4.32$, with daily medians around $2.0$ cells. Adding in seasonal variation causes spread to increase early in the year (days $0$--$80$, peaking at $5.67$ mean cells on day $0$ and $5.51$ on day $50$) and again late in the year (days $320$--$370$, up to $4.78$ cells), separated by a mid-to-late year low period reaching $1.95$ mean cells around day $250$ (Fig~\ref{fig:fire_regimes}a).
+
+	 
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.9\textwidth]{wildfire_spread_regimes.pdf}
+		\caption{Wildfire spread dynamics over the course of a year. Each plot has the constant regime for reference, plus (a) seasonal; (b) wetter and drought; (c) lite and heavy seasonality.}
+		\label{fig:fire_regimes}
+	\end{figure}
+	\FloatBarrier
+	
+	Drought and wetter scenarios follow comparable annual trajectories (Fig~\ref{fig:fire_regimes}b): both have higher spread early in the year (peaking at $5.61$ mean cells on day $110$ under wetter and $6.32$ on day $20$ under drought, generally ranging between $4$ and $6.3$ cells) before falling well below the constant regime around days $240$--$280$ ($1.79$--$2.35$ mean cells under wetter and drought scenarios, respectively). At the end of the year, there's a rebound at day $360$ ($6.09$--$4.60$ cells). The two have extremely similar spread patterns.
+	
+	Under the amplified seasonality regimes, this annual cycle becomes much more pronounced (Fig~\ref{fig:fire_regimes}c). Fire spread under lite seasonality peaks early in the plotted year around days $0$--$40$ ($8.54$--$8.77$ mean cells) and again at day $370$ ($8.02$), whereas heavy seasonality peaks later around days $110$--$140$ ($13.29$--$15.37$ mean cells). In both regimes, fire spread drops nearly to zero (single cell ignition only, so $\text{median} = 1.0$, $\text{IQR} = 1.0$) between days $220$ and $290$ as precipitation increases during the wet season. Heavy also generates the greatest variability in fire size, reaching an IQR of $21.0$ cells ($q_{25} = 2.0$, $q_{75} = 23.0$) on day $110$ and the highest yearly average IQR ($7.47$ cells; Table~\ref{tab:fire_regimes}).
+	
+	Across all regimes, fire size distributions are right-skewed, with mean burned cells exceeding median burned cells across nearly all snapshots except during wet-season lows when fires rarely spread beyond the initial ignition cell. Meanwhile, the yearly average probability of a fire spreading beyond its single ignition cell remains similar across all precipitation regimes, spanning $54.9\%$ (drought) to $61.0\%$ (heavy seasonality) (Table~\ref{tab:fire_regimes}).
+	
+	Sensitivity sweeps across $p_{\max}$ ($0.25$ to $0.99$) and $w_{\rm dead}$ ($0.0$ to $4.0$, recalibrating $P_{\rm half}$ on the constant regime each time) show the same overall pattern (Appendix Tables~\ref{tab:p_max_sens} and~\ref{tab:w_dead_sens}). Changing $w_{\rm dead}$ barely shifts the spread scale or regime order, with heavy and lite seasonality still burning more than the other regimes. Raising $p_{\max}$ increases spread across the board, keeping fires small at low values, while pushing heavy and lite seasonality into large jumps at high values as connected dry patches spread more easily.
+	
+	\section{Discussion}\label{sec:conclusions}
+	
+	Over the course of this study, we adapted a system of partial differential equations to accept time-dependent rainfall into its predictions of plant biomass, soil water, and surface water. On top of these predictions, we implemented a wildfire spread model to see how different plant structures encouraged or discouraged fire. 
+	
+	The self-organization of grassland patches under seasonality conditions was very different than any pattern we had seen under normal conditions, even after implementing seasonality. While the overall shapes were similar, seasonality caused larger patches and labyrinths to occur, and during the dry season, these patches could hollow out and adjust positioning as well. Despite this, the seasonality (heavy) scenario has the largest total biomass during the wet season (with the wetter scenario at second, then seasonality (lite)). This indicates a boom in growth during the wet season. When we consider the dry season, we see the opposite, and find that the seasonality scenarios flip to having the lowest overall biomass. Continued flips from high to low can put stress on the overall ecosystem. 
+	
+	The results of this study suggest that annual rainfall seasonality, not mean annual precipitation, is the more important driver of both spatial vegetation reorganization and wildfire spread. The "normal" precipitation regimes (seasonal, drought, wetter) produced comparable yearly average burn sizes ($3.55$--$3.88$ cells; Table~\ref{tab:fire_regimes}), as well as very similar annual shapes, with similar peaks and troughs (Fig~\ref{fig:fire_regimes}). The seasonality scenarios, on the other hand, nearly doubled the annual average mean burn spread, and produced large extreme-event tails.  We can summarize this dynamic as ``boom, bust, burn'': during wet periods, higher rainfall drives rapid biomass accumulation (``boom''); during dry periods, extended drying cures vegetation and hollows out patches while dead litter persists \citep{rietkerk-2002, inbar-2020} (``bust''); and when accumulated dead fuel coincides with low moisture, fires spread further through the landscape \citep{archibald-2009, krawchuk-2011} (``burn'').
+	
+	Under "normal" precipitation regimes, our model reproduces the classic patch geometries of spotted, labyrinthine, and gapped vegetation, depending on the mean rainfall. These are a direct result of scale-dependent infiltration and surface-runoff feedbacks \citep{klausmeier-1999, rietkerk-2002, gilad-2004}. However, introducing amplified seasonality resulted in a more unique vegetation structure, even when long-term mean precipitation remains the same ($1.0\text{ mm d}^{-1}$). These scenarios produced wider, shorter, and more disconnected labyrinths, whose interiors dry out during the dry phase (Fig~\ref{fig:patches}c,f). Mechanistically, we may explain this pattern in the two cases. During intense wet-season rainfall pulses, the domain is flooded with surface water, which temporarily eliminates water limitation across patch edges and interiors. Biomass then grows rapidly everywhere, making them wider and denser \citep{rietkerk-2002}. However, when the dry season begins to hit, total surface water reduces dramatically, and runs off bare ground into the outer perimeter of the wider patches. Since water can no longer diffuse into the center of a patch, the interior starves of water, and the biomass built up during the wet season still imposes a high linear mortality sink (as $d = 0.25$ stays constant). Thus, plant biomass collapses quickest in the interior, explaining the hollowing out in the middle of our patches during the dry season \citep{gilad-2004, meron-2018}. Our results align with theoretical work that shows that changes in temporal rainfall variability and intensity can reorganize patch wavelength and reduce ecosystem resilience, even if there is no change in mean annual rainfall \citep{siteur_2014, siteur-2014-wrr}. Consequently, models driven by solely static or weakly varying rainfall risk underestimating the structural instability caused by increasing seasonality under climate change \citep{wang-2024, calado-2025}. 
+	
+	The similar wildfire spread across the wetter and drought scenarios reflect the fuel-load versus fuel-moisture trade-off across resource and aridity gradients \citep{bradstock-2010, krawchuk-2011}. In water-limited grasslands, the higher mean rainfall under the wetter regime promotes greater biomass and fuel connectivity, but keeps moisture higher ($M_{i,j}$), whereas lower rainfall under the drought regime lowers $M_{i,j}$, but constrains fuel accumulation and patch connectivity. These offset each other at moderate seasonal amplitude. Amplified seasonality, on the other hand, decouples fuel production from desiccation over time, which is consistent with evidence from grass-dominated systems that rainfall seasonality and fuel curing drive fire activity more strongly than mean annual precipitation alone \citep{archibald-2009, sharma-2021, Scott2005, Augustine2014}. Under strong seasonality, wet periods build fuel load ($E_{i,j}$ and $D$) while subsequent dry periods lower moisture ($M_{i,j}$), producing pronounced spread peaks (such as days $110$--$140$ under heavy seasonality) and deep wet-season lulls. Notably, the yearly average share of fires spreading beyond a single cell stays narrow across all six regimes ($54.9\%$--$61.0\%$; Table~\ref{tab:fire_regimes}), which indicates that amplified seasonality increases the mean and spread primarily by allowing for occasional large multi-cell events where fire conditions are favorable, rather than just making single-step ignition spread more frequent.
+	
+	For managers in semi-arid grasslands, these findings highlight the danger of relying solely on mean annual precipitation rather than incorporating seasonality. Because the largest spread events occur when high wet-season biomass cures into continuous dead litter during the subsequent dry spells, the transition between two creates a high-risk window (days $110$-$140$ in our model). Thus management interventions that disrupt fuel continuity, like targeted prescribed burning, strategic fuel breaks, or timed grazing to reduce cured litter loads \citep{Scott2005, archibald-2009}, will be most effective when prioritized ahead of these dry-season transitions, especially in landscapes that display widening or hollowing vegetation patches \citep{sharma-2021}. 
+	
+	% final paragraph: key limitations of the model, where to go next
+	Several modeling choices limit the scope of our conclusions, and highlight priorities for future work. First, we forced a fire to occur during each snapshot throughout the year, rather than simulation stochastic ignition sources (like lightning or human starts) or seasonal ignition probabilities \cite{archibald-2009, bradstock-2010}. Also, spread is completely determined by fuel load and moisture, without regard for wind, which can influence fire spread immensely. It also remains sensitive to the particular choices of $p_{\max}$ and $w_{\rm dead}$ \citep{alexandridis_2008, inbar-2020}. Finally, our simulated burn counts were very small relative to the size of the grid ($<30$ cells on a $200 \times 200$ grid), so these results should be interpreted as a relative regime comparison rather than exact burned-area forecasts. 
+	
+	Future extensions should couple the Rietkerk simulation with wildfire simulations continuously, so post-fire patch recovery, hysteresis, and grass-fire feedback cycles may be reflected \citep{meron-2018, inbar-2020}. It should also incorporate directional wind vectors, more realistic rainfall extremes, and empirical seasonal ignition rates. Litter decay ($k_d$), dead-fuel weighting ($w_{\rm dead}$), exact annual rainfall patterns, and spread thresholds should all be calibrated to a particular system, like the Brazilian Agreste/Caatinga \citep{calado-2025} or North American shortgrass steppe \citep{Augustine2014}, rather than a mash-up of parameters from multiple different systems. The model could also include some measure of interannual variation to better reflect reality. Though limited, this study does highlight that because annual rainfall seasonality governs both dryland patch organization and cured-fuel connectivity, anticipating fire regimes under climate change requires tracking how seasonality amplifies, not merely how total annual rainfall shifts. 
+	
+	\section*{Code Availability}
+	All Julia scripts for the coupled Rietkerk and wildfire cellular automaton model, parameter calibration, sensitivity analyses, and figure generation are available on GitHub at \url{https://github.com/<username>/<repo-name>}. Year~8 simulation outputs and summary tables are generated directly from these scripts.	
+	
+	\section{AI Disclosure}\label{sec:disclosure}
+	
+	Generative AI was used to debug model code, write plotting scripts, and edit sections of the manuscript. All code was thoroughly reviewed to ensure correctness. 
+	
+	% Use a natbib-compatible style (like plainnat or abbrvnat) since you loaded natbib with authoryear
+	\bibliographystyle{abbrvnat}
+	\bibliography{references}
+	
+	\appendix
+	
+	\begin{landscape}
+		\section{Model Parameters}\label{app:parameters}
+		
+		\begin{table}[H]
+			\centering
+			\scriptsize
+			\renewcommand{\arraystretch}{0.92}
+			\caption{Model parameters across the spatial grid, baseline Rietkerk hydrology, dead-fuel dynamics, and calibrated/fixed wildfire spread model.}
+			\label{tab:model_params}
+			\begin{tabular}{llcl}
+				\toprule
+				Symbol & Description & Value & Source / Notes \\
+				\midrule
+				\multicolumn{4}{l}{\textit{Grid \& Baseline Hydrology}} \\
+				$\Delta x$ & Spatial grid resolution & $2.0\text{ m}$ & $200 \times 200$ grid ($400 \times 400\text{ m}$) \\
+				$\Delta t$ & Integration time step & $0.005\text{ d}$ & Explicit Euler step; zero-flux boundaries \\
+				$R$ & Rainfall rate (baseline mean) & $1.0\text{ mm d}^{-1}$ & Plausible range $0$--$3\text{ mm d}^{-1}$ \citep{rietkerk-2002} \\
+				$c$ & Conversion of water uptake to plant growth & $10\text{ g mm}^{-1}\text{ m}^{-2}$ & \citet{rietkerk-2002} \\
+				$g_{\max}$ & Maximum specific water uptake & $0.05\text{ mm g}^{-1}\text{ m}^2\text{ d}^{-1}$ & \citet{rietkerk-2002} \\
+				$k_1$ & Half-saturation constant of water uptake & $5.0\text{ mm}$ & \citet{rietkerk-2002} \\
+				$\alpha$ & Maximum infiltration rate & $0.2\text{ d}^{-1}$ & \citet{rietkerk-2002} \\
+				$k_2$ & Saturation constant of water infiltration & $5.0\text{ g m}^{-2}$ & \citet{rietkerk-2002} \\
+				$W_0$ & Bare-soil minimum infiltration fraction & $0.2$ & Dimensionless \citep{rietkerk-2002} \\
+				$r_w$ & Soil water loss rate (evaporation/drainage) & $0.2\text{ d}^{-1}$ & \citet{rietkerk-2002} \\
+				$D_p$ & Plant biomass diffusion coefficient & $0.1\text{ m}^2\text{ d}^{-1}$ & \citet{rietkerk-2002} \\
+				$D_w$ & Soil water diffusion coefficient & $0.1\text{ m}^2\text{ d}^{-1}$ & \citet{rietkerk-2002} \\
+				$D_O$ & Surface water diffusion coefficient & $100\text{ m}^2\text{ d}^{-1}$ & \citet{rietkerk-2002} \\
+				\midrule
+				\multicolumn{4}{l}{\textit{Dead-Fuel Pool}} \\
+				$d$ & Plant mortality rate & $0.25\text{ d}^{-1}$ & Plausible range $0$--$0.5\text{ d}^{-1}$ \citep{rietkerk-2002} \\
+				$l$ & Litter production fraction & $0.1$ & Selected from $\{0.1, 0.25, 0.5, 0.75, 0.9\}$ \\
+				$k_d$ & Dead-fuel decay rate ($l d$) & $0.025\text{ d}^{-1}$ & Steady-state $D/P = 1$ balance \\
+				\midrule
+				\multicolumn{4}{l}{\textit{Wildfire Spread (\texttt{FireParamsV3})}} \\
+				$P_{\rm half}$ & Effective-fuel half-saturation scale & $43.09\text{ g m}^{-2}$ & Calibrated (Year~8 \texttt{:constant}, $P > 1.0$) \\
+				$W_{\rm half}$ & Soil-water half-saturation scale & $5.03\text{ mm}$ & Calibrated (Year~8 \texttt{:constant}, $P > 1.0$) \\
+				$O_{\rm half}$ & Surface-water half-saturation scale & $8.78\text{ mm}$ & Calibrated (Year~8 \texttt{:constant}, $P > 1.0$) \\
+				$R_{\rm half}$ & Rainfall half-saturation scale & $1.0\text{ mm d}^{-1}$ & Fixed in \texttt{FireParamsV3} \\
+				$w_{\rm dead}$ & Dead-fuel weight in effective fuel $E_{i,j}$ & $2.0$ & Fixed; $E_{i,j} = P_{i,j} + w_{\rm dead} D_{i,j}$ \\
+				$p_{\max}$ & Maximum cardinal spread probability & $0.55$ & Fixed \citep{inbar-2020} \\
+				\bottomrule
+			\end{tabular}
+		\end{table}
+	\end{landscape}
+	
+	% --- Put in \appendix after \section{Model Parameters} ---
+	\section{Sensitivity Analyses}\label{app:sensitivity}
+	
+	Note that we used a different random seed to run these sensitivity analyses, so average yearly values are slightly different than those reported in Table~\ref{tab:fire_regimes}.
+	
+	\begin{table}[htbp]
+		\centering
+		\caption{Yearly average mean burned cells across rainfall regimes and maximum cardinal spread probability ($p_{\max}$), evaluated over Year~8 snapshots (days $2550$--$2920$, $100$ trials per snapshot).}
+		\label{tab:p_max_sens}
+		\begin{tabular}{lcccccc}
+			\toprule
+			Regime & $0.25$ & $0.40$ & $0.55$ & $0.70$ & $0.85$ & $0.99$ \\
+			\midrule
+			Constant & 1.60 & 2.23 & 3.60 & 6.21 & 13.27 & 29.13 \\
+			Seasonal & 1.57 & 2.30 & 3.85 & 6.81 & 16.70 & 37.96 \\
+			Drought & 1.58 & 2.33 & 3.90 & 7.66 & 16.25 & 31.09 \\
+			Wetter & 1.59 & 2.33 & 3.56 & 7.47 & 19.28 & 82.44 \\
+			Seasonality (lite) & 1.71 & 2.70 & 5.28 & 13.58 & 53.31 & 232.24 \\
+			Seasonality (heavy) & 1.76 & 3.01 & 6.97 & 29.37 & 255.66 & 1153.19 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{table}[htbp]
+		\centering
+		\caption{Yearly average mean burned cells across rainfall regimes and dead-fuel weight ($w_{\rm dead}$), with $P_{\rm half}$ recalibrated on the constant reference for each $w_{\rm dead}$ over Year~8 snapshots (days $2550$--$2920$, $p_{\max} = 0.55$, $100$ trials per snapshot).}
+		\label{tab:w_dead_sens}
+		\begin{tabular}{lcccc}
+			\toprule
+			Regime & $w_{\rm dead} = 0.0$ & $w_{\rm dead} = 1.0$ & $w_{\rm dead} = 2.0$ & $w_{\rm dead} = 4.0$ \\
+			\midrule
+			Constant & 3.54 & 3.60 & 3.62 & 3.64 \\
+			Seasonal & 3.78 & 3.71 & 3.60 & 3.83 \\
+			Drought & 3.98 & 4.07 & 3.99 & 3.96 \\
+			Wetter & 3.77 & 3.67 & 3.72 & 3.73 \\
+			Seasonality (lite) & 5.40 & 5.17 & 5.11 & 5.33 \\
+			Seasonality (heavy) & 6.64 & 6.80 & 7.13 & 7.06 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\section{Litter fraction + decomposition time}\label{app:litter}
+	
+	Because site-specific litter-decay data were unavailable, we treated dead-fuel residence time as a sensitivity parameter rather than calibrating it. The primary exploratory case used a mean residence time of 2 years ($k_d=1/730\text{ d}^{-1}$). To keep the equilibrium dead-to-live ratio at $D/P=1$ under constant live biomass, we set $l=k_d/d$, giving $l\approx0.0055$ for $d=0.25\text{ d}^{-1}$. Thus, $l$ is an effective litter-input coefficient in this comparison, not an independently measured litter fraction. We compared this case with the original 40-day residence-time case. Results are interpreted as sensitivity of modeled fire timing and spread to dead-fuel persistence, not as site-calibrated forecasts.
+	
+\end{document}

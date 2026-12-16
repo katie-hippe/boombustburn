@@ -1,0 +1,152 @@
+\begin{thebibliography}{20}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Alexandridis et~al.(2008)Alexandridis, Vakalis, Siettos, and
+  Bafas]{alexandridis_2008}
+A.~Alexandridis, D.~Vakalis, C.~I. Siettos, and G.~V. Bafas.
+\newblock A cellular automata model for forest fire spread prediction: The case
+  of the wildfire that swept through spetses island in 1990.
+\newblock \emph{Applied Mathematics and Computation}, 204\penalty0
+  (1):\penalty0 191--201, 2008.
+
+\bibitem[Archibald et~al.(2009)Archibald, Roy, van Wilgen, and
+  Scholes]{archibald-2009}
+S.~Archibald, D.~P. Roy, B.~W. van Wilgen, and R.~J. Scholes.
+\newblock What limits fire? an examination of drivers of burnt area in
+  {Southern Africa}.
+\newblock \emph{Global Change Biology}, 15\penalty0 (3):\penalty0 613--630,
+  2009.
+\newblock \doi{10.1111/j.1365-2486.2008.01754.x}.
+
+\bibitem[Augustine et~al.(2014)Augustine, Derner, and Smith]{Augustine2014}
+D.~J. Augustine, J.~D. Derner, and D.~P. Smith.
+\newblock Characteristics of burns conducted under modified prescriptions to
+  mitigate limited fuels in a semi-arid grassland.
+\newblock \emph{Fire Ecology}, 10\penalty0 (2):\penalty0 36--47, 2014.
+\newblock \doi{10.4996/fireecology.1002036}.
+
+\bibitem[Austin(2011)]{Austin2011}
+A.~T. Austin.
+\newblock Has water limited our imagination for aridland biogeochemistry?
+\newblock \emph{Trends in Ecology \& Evolution}, 26\penalty0 (5):\penalty0
+  229--235, 2011.
+\newblock \doi{10.1016/j.tree.2011.02.003}.
+
+\bibitem[Bradstock(2010)]{bradstock-2010}
+R.~A. Bradstock.
+\newblock A biogeographic model of fire regimes in {Australia}: current and
+  future implications.
+\newblock \emph{Global Ecology and Biogeography}, 19\penalty0 (2):\penalty0
+  145--158, 2010.
+\newblock \doi{10.1111/j.1466-8238.2009.00512.x}.
+
+\bibitem[Calado et~al.(2025)Calado, Prog{\^e}nio, da~Silva~Filho,
+  de~Aguiar~Costa, Neto, and Coutinho]{calado-2025}
+G.~M.~C. Calado, M.~F. Prog{\^e}nio, J.~A. da~Silva~Filho, I.~R.
+  de~Aguiar~Costa, S.~M. Neto, and A.~P. Coutinho.
+\newblock Stochastic modelling of daily precipitation in semi-arid regions
+  using markov chains and parametric distributions.
+\newblock \emph{International Journal of Climatology}, 46\penalty0 (4), 2025.
+
+\bibitem[Gilad et~al.(2004)Gilad, von Hardenberg, Provenzale, Shachak, and
+  Meron]{gilad-2004}
+E.~Gilad, J.~von Hardenberg, A.~Provenzale, M.~Shachak, and E.~Meron.
+\newblock Ecosystem engineers: From pattern formation to habitat creation.
+\newblock \emph{Physical Review Letters}, 93\penalty0 (9):\penalty0 098105,
+  2004.
+\newblock \doi{10.1103/PhysRevLett.93.098105}.
+
+\bibitem[HilleRisLambers et~al.(2001)HilleRisLambers, Rietkerk, van~den Bosch,
+  Prins, and de~Kroon]{hillerislambers-2001}
+R.~HilleRisLambers, M.~Rietkerk, F.~van~den Bosch, H.~H.~T. Prins, and
+  H.~de~Kroon.
+\newblock Vegetation pattern formation in semi-arid grazing systems.
+\newblock \emph{Ecology}, 82:\penalty0 50--61, 2001.
+
+\bibitem[Inbar et~al.(2020)Inbar, Nyman, Lane, and Sheridan]{inbar-2020}
+A.~Inbar, P.~Nyman, P.~N.~J. Lane, and G.~J. Sheridan.
+\newblock The role of fire in the coevolution of soils and temperate forests.
+\newblock \emph{Water Resources Research}, 56, 2020.
+
+\bibitem[Klausmeier(1999)]{klausmeier-1999}
+C.~A. Klausmeier.
+\newblock Regular and irregular patterns in semiarid vegetation.
+\newblock \emph{Science}, 284\penalty0 (5421):\penalty0 1826--1828, 1999.
+\newblock \doi{10.1126/science.284.5421.1826}.
+
+\bibitem[Krawchuk and Moritz(2011)]{krawchuk-2011}
+M.~A. Krawchuk and M.~A. Moritz.
+\newblock Constraints on global fire activity vary across a resource gradient.
+\newblock \emph{Ecology}, 92\penalty0 (1):\penalty0 121--132, 2011.
+\newblock \doi{10.1890/09-1843.1}.
+
+\bibitem[Meron(2018)]{meron-2018}
+E.~Meron.
+\newblock From patterns to function in living systems: Dryland ecosystems as a
+  case study.
+\newblock \emph{Annual Review of Condensed Matter Physics}, 9:\penalty0
+  79--103, 2018.
+\newblock \doi{10.1146/annurev-conmatphys-033117-053959}.
+
+\bibitem[Rao(2000)]{rao-2000}
+T.~R. Rao.
+\newblock A curve for all reasons: The rectangular hyperbola in biology.
+\newblock \emph{Resonance}, 5:\penalty0 85--90, 2000.
+
+\bibitem[Rietkerk et~al.(2002)Rietkerk, Boerlijst, van Langevelde,
+  HilleRisLambers, van~de Koppel, Kumar, Prins, and de~Roos]{rietkerk-2002}
+M.~Rietkerk, M.~Boerlijst, F.~van Langevelde, R.~HilleRisLambers, J.~van~de
+  Koppel, L.~Kumar, H.~Prins, and A.~de~Roos.
+\newblock Self-organization of vegetation in arid ecosystems.
+\newblock \emph{American Naturalist}, 160\penalty0 (4):\penalty0 524--530,
+  2002.
+
+\bibitem[Sarquis and Sierra(2023)]{Sarquis2023}
+A.~Sarquis and C.~A. Sierra.
+\newblock Information content in time series of litter decomposition studies
+  and the transit time of litter in arid lands.
+\newblock \emph{Biogeosciences}, 20:\penalty0 1759--1771, 2023.
+\newblock \doi{10.5194/bg-20-1759-2023}.
+
+\bibitem[Scott and Burgan(2005)]{Scott2005}
+J.~H. Scott and R.~E. Burgan.
+\newblock Standard fire behavior fuel models: a comprehensive set for use with
+  rothermel's surface fire spread model.
+\newblock Technical report, U.S. Department of Agriculture, Forest Service,
+  Rocky Mountain Research Station, 2005.
+
+\bibitem[Sharma and Dhakal(2021)]{sharma-2021}
+S.~Sharma and K.~Dhakal.
+\newblock Boots on the ground and eyes in the sky: A perspective on estimating
+  fire danger from soil moisture content.
+\newblock \emph{Fire}, 4\penalty0 (45), 2021.
+
+\bibitem[Siteur et~al.(2014{\natexlab{a}})Siteur, Eppinga, Karssenberg,
+  Baudena, Bierkens, and Rietkerk]{siteur-2014-wrr}
+K.~Siteur, M.~B. Eppinga, D.~Karssenberg, M.~Baudena, M.~F.~P. Bierkens, and
+  M.~Rietkerk.
+\newblock How will increases in rainfall intensity affect semiarid ecosystems?
+\newblock \emph{Water Resources Research}, 50\penalty0 (7):\penalty0
+  5980--6001, 2014{\natexlab{a}}.
+\newblock \doi{10.1002/2013WR014955}.
+
+\bibitem[Siteur et~al.(2014{\natexlab{b}})Siteur, Siero, Eppinga, Rademacher,
+  Doelman, and Rietkerk]{siteur_2014}
+K.~Siteur, E.~Siero, M.~B. Eppinga, J.~D.~M. Rademacher, A.~Doelman, and
+  M.~Rietkerk.
+\newblock Beyond turing: The response of patterned ecosystems to environmental
+  change.
+\newblock \emph{Ecological Complexity}, 20:\penalty0 81--96,
+  2014{\natexlab{b}}.
+\newblock \doi{10.1016/j.ecocom.2014.09.002}.
+
+\bibitem[Wang et~al.(2024)Wang, Luo, Song, Wu, Chen, and Zhang]{wang-2024}
+X.~Wang, M.~Luo, F.~Song, S.~Wu, Y.~D. Chen, and W.~Zhang.
+\newblock Precipitation seasonality amplifies as earth warms.
+\newblock \emph{Geophysical Research Letters}, 51\penalty0 (10), 2024.
+
+\end{thebibliography}
