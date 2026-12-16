@@ -269,12 +269,13 @@
 	
 	Future extensions should couple the Rietkerk simulation with wildfire simulations continuously, so post-fire patch recovery, hysteresis, and grass-fire feedback cycles may be reflected \citep{meron-2018, inbar-2020}. It should also incorporate directional wind vectors, more realistic rainfall extremes, and empirical seasonal ignition rates. Litter decay ($k_d$), dead-fuel weighting ($w_{\rm dead}$), exact annual rainfall patterns, and spread thresholds should all be calibrated to a particular system, like the Brazilian Agreste/Caatinga \citep{calado-2025} or North American shortgrass steppe \citep{Augustine2014}, rather than a mash-up of parameters from multiple different systems. The model could also include some measure of interannual variation to better reflect reality. Though limited, this study does highlight that because annual rainfall seasonality governs both dryland patch organization and cured-fuel connectivity, anticipating fire regimes under climate change requires tracking how seasonality amplifies, not merely how total annual rainfall shifts. 
 	
-	\section*{Code Availability}
-	All Julia scripts for the coupled Rietkerk and wildfire cellular automaton model, parameter calibration, sensitivity analyses, and figure generation are available on GitHub at \url{https://github.com/<username>/<repo-name>}. Year~8 simulation outputs and summary tables are generated directly from these scripts.	
 	
 	\section{AI Disclosure}\label{sec:disclosure}
 	
 	Generative AI was used to debug model code, write plotting scripts, and edit sections of the manuscript. All code was thoroughly reviewed to ensure correctness. 
+	
+	\section*{Code Availability}
+	All Julia scripts for the coupled Rietkerk and wildfire cellular automaton model, parameter calibration, sensitivity analyses, and figure generation are available on GitHub at \url{https://github.com/katie-hippe/boombustburn}. Year~8 simulation outputs and summary tables are generated directly from these scripts.	
 	
 	% Use a natbib-compatible style (like plainnat or abbrvnat) since you loaded natbib with authoryear
 	\bibliographystyle{abbrvnat}
@@ -368,8 +369,5 @@
 		\end{tabular}
 	\end{table}
 	
-	\section{Litter fraction + decomposition time}\label{app:litter}
-	
-	Because site-specific litter-decay data were unavailable, we treated dead-fuel residence time as a sensitivity parameter rather than calibrating it. The primary exploratory case used a mean residence time of 2 years ($k_d=1/730\text{ d}^{-1}$). To keep the equilibrium dead-to-live ratio at $D/P=1$ under constant live biomass, we set $l=k_d/d$, giving $l\approx0.0055$ for $d=0.25\text{ d}^{-1}$. Thus, $l$ is an effective litter-input coefficient in this comparison, not an independently measured litter fraction. We compared this case with the original 40-day residence-time case. Results are interpreted as sensitivity of modeled fire timing and spread to dead-fuel persistence, not as site-calibrated forecasts.
 	
 \end{document}
