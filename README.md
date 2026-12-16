@@ -1,4 +1,4 @@
-# boombustburn
+# boom, bust, burn
 repo for SEFS 508 final project: Rainfall Variability, Vegetation Patterning, and Wildfire Spread in a Coupled Semi-Arid Grassland Model
 
 ## abstract
@@ -12,3 +12,14 @@ repo for SEFS 508 final project: Rainfall Variability, Vegetation Patterning, an
 *Conclusions.* Thus spread dynamics are more heavily influenced by seasonality than mean rainfall, making seasonality an important feature to consider when planning for fire management in semi-arid grasslands. 
 
 *Key words:* Climate change, rainfall, semi-arid grasslands, wildfire, cellular automata
+
+## quick guide
+
+- code is found in "code" folder
+    - two types of scripts: .jl and .ipynb
+    - all model code and functions may be found in one of the three .jl scripts
+        - rainfall.jl: generate various rainfall regimes
+        - rietkerk.jl: reconstructing the model from Rietkerk et al. (2002), as well as my extensions
+        - wildfire_v3.jl: running wildfire simulations on simulation results from rietkerk.jl
+    - all testing and exact results are in .ipynb scripts
+- note: simulation results must be generated on home computer, as they are too big for github
